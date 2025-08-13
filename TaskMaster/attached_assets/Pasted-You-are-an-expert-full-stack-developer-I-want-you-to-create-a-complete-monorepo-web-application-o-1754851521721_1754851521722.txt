@@ -1,0 +1,112 @@
+You are an expert full-stack developer.  
+I want you to create a complete monorepo web application on Replit for a **Personality-Based AI Music Recommender**.  
+It should have both the frontend and backend in a clean, production-friendly structure with shared code.  
+
+### Main Requirements
+- Ask for the current **API key** (OpenRouter API key) when first running and store it in `.env` under `OPENROUTER_API_KEY`.
+- The app takes a **short personality quiz** (around 5–6 fun questions) from the user and recommends **3–5 YouTube music links** matching their mood/personality.
+- Use **OpenRouter AI** for generating song recommendations.
+- Make UI **fun, modern, and mobile-friendly** using React + TypeScript + Tailwind + shadcn/ui.
+- Backend should be **Node.js + Express**.
+- Store quiz questions and AI prompt templates in a **shared package**.
+- Deployment should be **super easy** — just `npm install` and `npm run dev` from the root.
+
+---
+
+### Monorepo Folder Structure
+/app
+/frontend
+/src
+/components
+/pages
+/hooks
+/utils
+vite.config.ts
+tsconfig.json
+package.json
+/backend
+/src
+index.ts
+/routes
+/controllers
+/services
+package.json
+/shared
+/types
+/constants
+/utils
+package.json
+tsconfig.json
+.env.example
+README.md
+
+yaml
+Copy
+Edit
+
+---
+
+### Frontend Details
+- **Framework**: React + TypeScript + Vite
+- **Routing**: Wouter
+- **UI**: TailwindCSS + shadcn/ui
+- **State**: React Query for API calls
+- Pages:
+  - `/` — Welcome + “Start Quiz” button
+  - `/quiz` — Shows quiz questions (multiple choice)
+  - `/results` — Displays AI-generated YouTube recommendations
+- API Calls:
+  - `POST /api/recommendations` — Sends quiz answers to backend, gets music links.
+
+---
+
+### Backend Details
+- **Framework**: Express + TypeScript
+- Endpoint:  
+  - `POST /recommendations` → Calls OpenRouter API with quiz data and returns YouTube song suggestions.
+- Use `dotenv` for `.env` key loading.
+- Use `axios` for external API requests.
+- Handle **errors gracefully** and send clear messages.
+
+---
+
+### Shared Code
+- `shared/types/quiz.ts` → Types for quiz questions & answers.
+- `shared/constants/questions.ts` → Quiz question list.
+- `shared/utils/formatPrompt.ts` → Converts quiz answers into AI prompt.
+
+---
+
+### OpenRouter API Example
+```ts
+import axios from 'axios';
+
+const getMusicRecommendations = async (answers) => {
+  const prompt = `Based on the following personality quiz answers: ${JSON.stringify(answers)},
+  recommend 5 songs with YouTube links that fit the user's mood/personality.`;
+
+  const response = await axios.post(
+    'https://openrouter.ai/api/v1/chat/completions',
+    {
+      model: "openai/gpt-4o-mini",
+      messages: [{ role: "user", content: prompt }]
+    },
+    {
+      headers: {
+        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json"
+      }
+    }
+  );
+
+  return response.data.choices[0].message.content;
+};
+Dev Commands
+From root:
+
+bash
+Copy
+Edit
+npm install
+npm run dev
+Runs both frontend & backend concurrently.
